@@ -3,183 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intercom to Gleap — Interactive Migration & Auth Setup Wizard</title>
-  <meta name="description" content="Zero-friction interactive migration and HMAC user authentication setup wizard for software teams switching from Intercom to Gleap." />
+  <title>Gleap Migration &amp; Identity Workbench</title>
+  <meta name="description" content="Clean, interactive migration and signed JWT identity setup workbench for teams moving from Intercom or legacy userHash to Gleap." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234463e6'/%3E%3Cpath d='M16 7a9 9 0 1 0 9 9h-9V11' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
+  <header class="topbar">
+    <div class="shell-wrap topbar-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">G</span>
-        <div class="brand-text">
-          <span class="brand-name">Gleap Migration Wizard</span>
-          <span class="brand-sub">Intercom &rarr; Gleap Onboarding Prototype</span>
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 12h9" />
+            <path d="M12 12V7" />
+          </svg>
+        </span>
+        <div class="brand-meta">
+          <span class="brand-title">Gleap Identity Workbench</span>
+          <span class="brand-sub">Migration &amp; Signed JWT Setup</span>
         </div>
       </div>
-      <nav class="header-nav" aria-label="Wizard sections">
-        <a href="#configure">Configure</a>
-        <a href="#code-output">Generated Code</a>
-        <a href="#simulator">Auth Simulator</a>
+
+      <nav class="stepper" role="tablist" aria-label="Workbench steps">
+        <button type="button" class="step-tab active" role="tab" aria-selected="true" aria-controls="view-setup" id="step-tab-setup" data-view="setup">
+          <span class="step-num">1</span>
+          <span class="step-label">Setup &amp; Code</span>
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" aria-controls="view-verify" id="step-tab-verify" data-view="verify">
+          <span class="step-num">2</span>
+          <span class="step-label">Verify &amp; Launch</span>
+        </button>
       </nav>
     </div>
   </header>
 
-  <main class="container main-content">
+  <main class="shell-wrap main-area">
     <section class="hero">
-      <h1>Switch from Intercom to Gleap in 3 minutes — without auth headaches.</h1>
-      <p class="hero-lead">
-        Select your stack and auth provider below to generate verified client initialization, server-side HMAC-SHA256 identity hashing, and a clean Intercom replacement diff.
-      </p>
+      <h1>Migrate to Gleap with signed identity in minutes.</h1>
+      <p>Configure your stack, copy production-ready SDK &amp; HS256 JWT code, and test tokens locally before shipping.</p>
     </section>
 
-    <div class="workspace-grid">
-      <!-- Left Column: Configuration -->
-      <section id="configure" class="panel config-panel" aria-labelledby="config-heading">
-        <div class="panel-header">
-          <h2 id="config-heading">1. Stack &amp; Identity Settings</h2>
-          <p class="panel-desc">Tailors every snippet to your exact framework and auth flow.</p>
-        </div>
+    <div class="workbench" id="workbench">
+      <!-- VIEW 1: SETUP & CODE -->
+      <section class="view-pane active" id="view-setup" role="tabpanel" aria-labelledby="step-tab-setup">
+        <div class="setup-layout">
+          <!-- Left Rail -->
+          <aside class="control-rail" aria-label="Configuration options">
+            <div class="control-group">
+              <span class="control-label">Migrating From</span>
+              <div class="seg-row" role="radiogroup" aria-label="Migration source" id="source-group">
+                <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-source="intercom">Intercom</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-source="userhash">Legacy userHash</button>
+              </div>
+            </div>
 
-        <div class="field-group">
-          <label class="field-label" for="framework-select">Frontend / App Framework</label>
-          <div class="segmented-grid" id="framework-select" role="radiogroup" aria-label="Framework">
-            <button type="button" class="choice-btn active" data-framework="nextjs" aria-checked="true" role="radio">Next.js</button>
-            <button type="button" class="choice-btn" data-framework="react" aria-checked="false" role="radio">React SPA</button>
-            <button type="button" class="choice-btn" data-framework="ios" aria-checked="false" role="radio">iOS (Swift)</button>
-            <button type="button" class="choice-btn" data-framework="android" aria-checked="false" role="radio">Android (Kotlin)</button>
-          </div>
-        </div>
+            <div class="control-group">
+              <span class="control-label">App Platform</span>
+              <div class="seg-grid" role="radiogroup" aria-label="App platform" id="framework-group">
+                <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-framework="nextjs">Next.js</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-framework="react">React</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-framework="ios">iOS</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-framework="android">Android</button>
+              </div>
+            </div>
 
-        <div class="field-group">
-          <label class="field-label" for="auth-select">Authentication Provider</label>
-          <select id="auth-select" class="select-input">
-            <option value="clerk">Clerk</option>
-            <option value="auth0">Auth0</option>
-            <option value="supabase">Supabase Auth</option>
-            <option value="custom">Custom JWT / Session</option>
-          </select>
-        </div>
+            <div class="control-group">
+              <div class="dual-selects">
+                <div>
+                  <label class="control-label" for="auth-select">Auth Provider</label>
+                  <div class="select-wrap">
+                    <select id="auth-select" class="select-control">
+                      <option value="clerk">Clerk</option>
+                      <option value="auth0">Auth0</option>
+                      <option value="supabase">Supabase</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="control-label" for="backend-select">Backend</label>
+                  <div class="select-wrap">
+                    <select id="backend-select" class="select-control">
+                      <option value="node">Node.js</option>
+                      <option value="python">Python</option>
+                      <option value="go">Go</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        <div class="field-group">
-          <label class="field-label" for="api-key-input">Gleap Project API Key</label>
-          <input id="api-key-input" type="text" class="text-input mono" value="glp_live_9f8a2c4e1b7d" placeholder="glp_live_..." autocomplete="off" />
-        </div>
+            <div class="control-group">
+              <label class="switch-row" for="toggle-jwt">
+                <span class="switch-text">
+                  <span class="control-label inline-label">Signed JWT (HS256)</span>
+                  <span class="control-hint">Uses <code>setUserJwt</code> &amp; signed sessions</span>
+                </span>
+                <span class="switch-control">
+                  <input id="toggle-jwt" type="checkbox" checked />
+                  <span class="switch-track" aria-hidden="true">
+                    <span class="switch-thumb"></span>
+                  </span>
+                </span>
+              </label>
+            </div>
 
-        <div class="field-group">
-          <span class="field-label">Security &amp; Migration Options</span>
-          <label class="toggle-row" for="toggle-hmac">
-            <input id="toggle-hmac" type="checkbox" checked />
-            <span class="toggle-content">
-              <strong>Enforce HMAC-SHA256 Identity Verification</strong>
-              <small>Generates server-side <code>userHash</code> to prevent user spoofing.</small>
-            </span>
-          </label>
-          <label class="toggle-row" for="toggle-intercom">
-            <input id="toggle-intercom" type="checkbox" checked />
-            <span class="toggle-content">
-              <strong>Include Intercom &rarr; Gleap Field Mapping</strong>
-              <small>Maps <code>Intercom('boot')</code> properties to <code>Gleap.identify()</code>.</small>
-            </span>
-          </label>
-        </div>
+            <div class="control-group">
+              <span class="control-label">Synced User Claims</span>
+              <div class="claim-pills" id="claim-pills" role="group" aria-label="User claims to sync">
+                <button type="button" class="claim-pill active" aria-pressed="true" data-attr="email">email</button>
+                <button type="button" class="claim-pill active" aria-pressed="true" data-attr="name">name</button>
+                <button type="button" class="claim-pill active" aria-pressed="true" data-attr="plan">plan</button>
+                <button type="button" class="claim-pill active" aria-pressed="true" data-attr="company">company</button>
+                <button type="button" class="claim-pill" aria-pressed="false" data-attr="value">value</button>
+              </div>
+            </div>
+          </aside>
 
-        <div class="field-group">
-          <span class="field-label">User Attributes to Sync</span>
-          <div class="checkbox-grid">
-            <label class="chip-check"><input type="checkbox" name="attr" value="email" checked /> <span>email</span></label>
-            <label class="chip-check"><input type="checkbox" name="attr" value="name" checked /> <span>name</span></label>
-            <label class="chip-check"><input type="checkbox" name="attr" value="plan" checked /> <span>plan</span></label>
-            <label class="chip-check"><input type="checkbox" name="attr" value="company" checked /> <span>company</span></label>
-            <label class="chip-check"><input type="checkbox" name="attr" value="value" /> <span>MRR value</span></label>
+          <!-- Right IDE Code Panel -->
+          <div class="ide-panel">
+            <div class="ide-toolbar">
+              <div class="ide-tabs" role="tablist" aria-label="Generated files">
+                <button type="button" class="ide-tab active" role="tab" aria-selected="true" data-tab="client">Client SDK</button>
+                <button type="button" class="ide-tab" role="tab" aria-selected="false" data-tab="server">Backend Endpoint</button>
+                <button type="button" class="ide-tab" role="tab" aria-selected="false" data-tab="migration">Migration Diff</button>
+              </div>
+
+              <div class="ide-actions">
+                <label class="key-pill" title="Edit Gleap Project API Key inline">
+                  <span class="key-prefix">Key</span>
+                  <input id="api-key-input" type="text" class="key-input mono" value="glp_live_9f8a2c4e1b7d" spellcheck="false" autocomplete="off" aria-label="Gleap Project API Key" />
+                </label>
+                <button type="button" id="copy-code-btn" class="copy-btn">
+                  <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span id="copy-code-label">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ide-subbar">
+              <span id="file-path" class="mono file-path">components/GleapProvider.tsx</span>
+              <span id="lang-badge" class="lang-badge mono">TypeScript</span>
+            </div>
+
+            <div class="ide-scroll" id="ide-scroll">
+              <pre class="code-pre mono" id="code-block" aria-live="polite"></pre>
+            </div>
+
+            <div class="ide-footer">
+              <p class="ide-tip" id="ide-tip">Keep <code>GLEAP_IDENTITY_SECRET</code> strictly on your server and renew tokens via <code>setUserJwtProvider</code>.</p>
+              <button type="button" class="cta-btn" id="goto-verify-btn">
+                Test Token Live <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Right Column: Live Generated Code -->
-      <section id="code-output" class="panel code-panel" aria-labelledby="code-heading">
-        <div class="panel-header code-header">
-          <div>
-            <h2 id="code-heading">2. Ready-to-Paste Implementation</h2>
-            <p class="panel-desc" id="code-subtitle">Next.js App Router + Clerk with HMAC-SHA256 enabled</p>
+      <!-- VIEW 2: VERIFY & LAUNCH -->
+      <section class="view-pane" id="view-verify" role="tabpanel" aria-labelledby="step-tab-verify" hidden>
+        <div class="verify-layout">
+          <div class="verify-inputs">
+            <div class="verify-heading">
+              <h2>Sign a test identity token</h2>
+              <p>Runs locally in your browser via Web Crypto <code>HMAC-SHA256</code>. Nothing leaves your device.</p>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="sim-userid">User ID</label>
+              <input id="sim-userid" type="text" class="text-control mono" value="usr_2k8x9m4p" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="sim-kid">Key ID (kid)</label>
+              <input id="sim-kid" type="text" class="text-control mono" value="gk_prod_01" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="sim-secret">Identity Secret</label>
+              <input id="sim-secret" type="text" class="text-control mono" value="sk_test_gleap_demo_secret_2026" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="verify-actions">
+              <button type="button" id="copy-jwt-btn" class="cta-btn full-btn">
+                <span id="copy-jwt-label">Copy Signed JWT</span>
+              </button>
+              <button type="button" id="back-to-code-btn" class="link-btn">
+                &larr; Back to Code
+              </button>
+            </div>
           </div>
-          <button type="button" id="copy-btn" class="primary-btn">Copy Snippet</button>
-        </div>
 
-        <div class="tab-bar" role="tablist" aria-label="Code views">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="client">Client SDK</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="server">Server HMAC</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="migration">Intercom Diff</button>
-        </div>
+          <div class="verify-inspector">
+            <div class="inspector-head">
+              <span class="inspector-title">Live HS256 JWT Output</span>
+              <span class="verified-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Signed contact verified
+              </span>
+            </div>
 
-        <div class="code-frame">
-          <div class="code-meta">
-            <span id="file-label" class="mono">components/GleapProvider.tsx</span>
-            <span id="lang-label" class="mono">TypeScript</span>
+            <div class="jwt-display mono" id="jwt-display" aria-live="polite">
+              <span class="jwt-part-header" id="jwt-header-part"></span><span class="jwt-dot">.</span><span class="jwt-part-payload" id="jwt-payload-part"></span><span class="jwt-dot">.</span><span class="jwt-part-sig" id="jwt-sig-part"></span>
+            </div>
+
+            <div class="jwt-legend">
+              <span><i class="dot dot-header"></i>Header</span>
+              <span><i class="dot dot-payload"></i>Payload</span>
+              <span><i class="dot dot-sig"></i>HMAC Signature</span>
+            </div>
+
+            <div class="decoded-grid">
+              <div class="decoded-pane">
+                <div class="decoded-label mono">Decoded Header</div>
+                <pre class="decoded-json mono" id="decoded-header"></pre>
+              </div>
+              <div class="decoded-pane">
+                <div class="decoded-label mono">Decoded Claims</div>
+                <pre class="decoded-json mono" id="decoded-payload"></pre>
+              </div>
+            </div>
           </div>
-          <pre><code id="code-block" class="mono"></code></pre>
         </div>
 
-        <div class="callout-note" id="auth-tip">
-          <strong>Common Auth Pitfall Prevented:</strong> Gleap requires the <code>userHash</code> to be computed from the exact string <code>userId</code> using your Secret Key on the server — never expose your Gleap Secret Key in frontend code.
+        <div class="readiness-strip">
+          <div class="readiness-head">
+            <div class="readiness-title-row">
+              <h3>Launch Readiness</h3>
+              <span class="readiness-count mono" id="progress-text">1 of 4 complete</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="progress-bar" style="width: 25%;"></div>
+            </div>
+          </div>
+
+          <div class="readiness-grid">
+            <label class="ready-item checked">
+              <input type="checkbox" class="preflight-cb" checked />
+              <span class="ready-box" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span class="ready-text">Remove <code id="legacy-check-code">widget.intercom.io</code> calls</span>
+            </label>
+
+            <label class="ready-item">
+              <input type="checkbox" class="preflight-cb" />
+              <span class="ready-box" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span class="ready-text">Save <code>GLEAP_IDENTITY_KEY_ID</code> &amp; secret on server</span>
+            </label>
+
+            <label class="ready-item">
+              <input type="checkbox" class="preflight-cb" />
+              <span class="ready-box" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span class="ready-text">Verify token in <em>Settings &rarr; Security &rarr; Customer identity</em></span>
+            </label>
+
+            <label class="ready-item">
+              <input type="checkbox" class="preflight-cb" />
+              <span class="ready-box" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span class="ready-text">Turn on <em>signed sessions</em> &amp; protected fields</span>
+            </label>
+          </div>
         </div>
       </section>
     </div>
-
-    <!-- Bottom Section: Interactive Live HMAC Auth Simulator & Preflight -->
-    <section id="simulator" class="panel simulator-panel" aria-labelledby="sim-heading">
-      <div class="panel-header">
-        <h2 id="sim-heading">3. Live HMAC-SHA256 Identity Verification Tester</h2>
-        <p class="panel-desc">Verify your exact <code>userId</code> + Secret Key signature directly in-browser using Web Crypto before deploying.</p>
-      </div>
-
-      <div class="sim-grid">
-        <div class="sim-inputs">
-          <div class="field-group">
-            <label class="field-label" for="sim-userid">Test User ID</label>
-            <input id="sim-userid" type="text" class="text-input mono" value="usr_2k8x9m4p" />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="sim-secret">Test Gleap Secret Key (runs locally in browser)</label>
-            <input id="sim-secret" type="text" class="text-input mono" value="sk_test_gleap_demo_secret_2026" />
-          </div>
-          <button type="button" id="run-sim-btn" class="secondary-btn">Generate Verified Payload</button>
-        </div>
-
-        <div class="sim-output">
-          <div class="sim-status">
-            <span class="status-label">Computed <code>userHash</code> (HMAC-SHA256)</span>
-            <span id="sim-badge" class="status-ok">Verified locally</span>
-          </div>
-          <pre class="sim-code"><code id="sim-result" class="mono"></code></pre>
-        </div>
-      </div>
-
-      <div class="checklist-block">
-        <div class="checklist-head">
-          <h3>Migration Preflight Checklist</h3>
-          <span id="progress-text" class="mono">1 / 4 completed</span>
-        </div>
-        <div class="progress-track" aria-hidden="true">
-          <div id="progress-bar" class="progress-fill" style="width: 25%;"></div>
-        </div>
-        <div class="checklist-items">
-          <label class="check-item"><input type="checkbox" class="preflight-cb" checked /> <span>Removed legacy <code>widget.intercom.io</code> script tag &amp; boot calls</span></label>
-          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Added <code>GLEAP_SECRET_KEY</code> to server environment variables</span></label>
-          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Verified <code>Gleap.identify(userId, payload, userHash)</code> returns HTTP 200</span></label>
-          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Enabled Kai AI ticket-to-PR routing for authenticated users</span></label>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Interactive Onboarding Prototype &mdash; Built to eliminate Intercom &rarr; Gleap authentication friction.</p>
-      <p class="footer-note">Runs 100% client-side. No secrets leave your browser.</p>
+    <div class="shell-wrap footer-inner">
+      <span>Interactive migration prototype aligned with Gleap signed identity tokens.</span>
+      <span class="footer-muted">Client-side only &mdash; secrets never leave your browser.</span>
     </div>
   </footer>
 
