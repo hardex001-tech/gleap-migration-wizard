@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intercom to Gleap — Interactive Migration & Auth Setup Wizard</title>
+  <meta name="description" content="Zero-friction interactive migration and HMAC user authentication setup wizard for software teams switching from Intercom to Gleap." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <div class="brand-text">
+          <span class="brand-name">Gleap Migration Wizard</span>
+          <span class="brand-sub">Intercom &rarr; Gleap Onboarding Prototype</span>
+        </div>
+      </div>
+      <nav class="header-nav" aria-label="Wizard sections">
+        <a href="#configure">Configure</a>
+        <a href="#code-output">Generated Code</a>
+        <a href="#simulator">Auth Simulator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Switch from Intercom to Gleap in 3 minutes — without auth headaches.</h1>
+      <p class="hero-lead">
+        Select your stack and auth provider below to generate verified client initialization, server-side HMAC-SHA256 identity hashing, and a clean Intercom replacement diff.
+      </p>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Configuration -->
+      <section id="configure" class="panel config-panel" aria-labelledby="config-heading">
+        <div class="panel-header">
+          <h2 id="config-heading">1. Stack &amp; Identity Settings</h2>
+          <p class="panel-desc">Tailors every snippet to your exact framework and auth flow.</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="framework-select">Frontend / App Framework</label>
+          <div class="segmented-grid" id="framework-select" role="radiogroup" aria-label="Framework">
+            <button type="button" class="choice-btn active" data-framework="nextjs" aria-checked="true" role="radio">Next.js</button>
+            <button type="button" class="choice-btn" data-framework="react" aria-checked="false" role="radio">React SPA</button>
+            <button type="button" class="choice-btn" data-framework="ios" aria-checked="false" role="radio">iOS (Swift)</button>
+            <button type="button" class="choice-btn" data-framework="android" aria-checked="false" role="radio">Android (Kotlin)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="auth-select">Authentication Provider</label>
+          <select id="auth-select" class="select-input">
+            <option value="clerk">Clerk</option>
+            <option value="auth0">Auth0</option>
+            <option value="supabase">Supabase Auth</option>
+            <option value="custom">Custom JWT / Session</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="api-key-input">Gleap Project API Key</label>
+          <input id="api-key-input" type="text" class="text-input mono" value="glp_live_9f8a2c4e1b7d" placeholder="glp_live_..." autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Security &amp; Migration Options</span>
+          <label class="toggle-row" for="toggle-hmac">
+            <input id="toggle-hmac" type="checkbox" checked />
+            <span class="toggle-content">
+              <strong>Enforce HMAC-SHA256 Identity Verification</strong>
+              <small>Generates server-side <code>userHash</code> to prevent user spoofing.</small>
+            </span>
+          </label>
+          <label class="toggle-row" for="toggle-intercom">
+            <input id="toggle-intercom" type="checkbox" checked />
+            <span class="toggle-content">
+              <strong>Include Intercom &rarr; Gleap Field Mapping</strong>
+              <small>Maps <code>Intercom('boot')</code> properties to <code>Gleap.identify()</code>.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">User Attributes to Sync</span>
+          <div class="checkbox-grid">
+            <label class="chip-check"><input type="checkbox" name="attr" value="email" checked /> <span>email</span></label>
+            <label class="chip-check"><input type="checkbox" name="attr" value="name" checked /> <span>name</span></label>
+            <label class="chip-check"><input type="checkbox" name="attr" value="plan" checked /> <span>plan</span></label>
+            <label class="chip-check"><input type="checkbox" name="attr" value="company" checked /> <span>company</span></label>
+            <label class="chip-check"><input type="checkbox" name="attr" value="value" /> <span>MRR value</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Generated Code -->
+      <section id="code-output" class="panel code-panel" aria-labelledby="code-heading">
+        <div class="panel-header code-header">
+          <div>
+            <h2 id="code-heading">2. Ready-to-Paste Implementation</h2>
+            <p class="panel-desc" id="code-subtitle">Next.js App Router + Clerk with HMAC-SHA256 enabled</p>
+          </div>
+          <button type="button" id="copy-btn" class="primary-btn">Copy Snippet</button>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Code views">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="client">Client SDK</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="server">Server HMAC</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="migration">Intercom Diff</button>
+        </div>
+
+        <div class="code-frame">
+          <div class="code-meta">
+            <span id="file-label" class="mono">components/GleapProvider.tsx</span>
+            <span id="lang-label" class="mono">TypeScript</span>
+          </div>
+          <pre><code id="code-block" class="mono"></code></pre>
+        </div>
+
+        <div class="callout-note" id="auth-tip">
+          <strong>Common Auth Pitfall Prevented:</strong> Gleap requires the <code>userHash</code> to be computed from the exact string <code>userId</code> using your Secret Key on the server — never expose your Gleap Secret Key in frontend code.
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Section: Interactive Live HMAC Auth Simulator & Preflight -->
+    <section id="simulator" class="panel simulator-panel" aria-labelledby="sim-heading">
+      <div class="panel-header">
+        <h2 id="sim-heading">3. Live HMAC-SHA256 Identity Verification Tester</h2>
+        <p class="panel-desc">Verify your exact <code>userId</code> + Secret Key signature directly in-browser using Web Crypto before deploying.</p>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-inputs">
+          <div class="field-group">
+            <label class="field-label" for="sim-userid">Test User ID</label>
+            <input id="sim-userid" type="text" class="text-input mono" value="usr_2k8x9m4p" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sim-secret">Test Gleap Secret Key (runs locally in browser)</label>
+            <input id="sim-secret" type="text" class="text-input mono" value="sk_test_gleap_demo_secret_2026" />
+          </div>
+          <button type="button" id="run-sim-btn" class="secondary-btn">Generate Verified Payload</button>
+        </div>
+
+        <div class="sim-output">
+          <div class="sim-status">
+            <span class="status-label">Computed <code>userHash</code> (HMAC-SHA256)</span>
+            <span id="sim-badge" class="status-ok">Verified locally</span>
+          </div>
+          <pre class="sim-code"><code id="sim-result" class="mono"></code></pre>
+        </div>
+      </div>
+
+      <div class="checklist-block">
+        <div class="checklist-head">
+          <h3>Migration Preflight Checklist</h3>
+          <span id="progress-text" class="mono">1 / 4 completed</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-fill" style="width: 25%;"></div>
+        </div>
+        <div class="checklist-items">
+          <label class="check-item"><input type="checkbox" class="preflight-cb" checked /> <span>Removed legacy <code>widget.intercom.io</code> script tag &amp; boot calls</span></label>
+          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Added <code>GLEAP_SECRET_KEY</code> to server environment variables</span></label>
+          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Verified <code>Gleap.identify(userId, payload, userHash)</code> returns HTTP 200</span></label>
+          <label class="check-item"><input type="checkbox" class="preflight-cb" /> <span>Enabled Kai AI ticket-to-PR routing for authenticated users</span></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Interactive Onboarding Prototype &mdash; Built to eliminate Intercom &rarr; Gleap authentication friction.</p>
+      <p class="footer-note">Runs 100% client-side. No secrets leave your browser.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
